@@ -25,7 +25,12 @@
         <img class="spring-drop__lock" src="{{ 'spring-drop-lock.webp' | asset_url }}" alt=""
           width="129" height="104" loading="lazy">
       {%- endif -%}
-      <h2 id="{{ panel_id }}">{{ section.settings.heading | escape }}</h2>
+      <h2 id="{{ panel_id }}">
+        {{- section.settings.heading | escape -}}
+        {%- if section.settings.heading == 'New drop coming soon' -%}
+          <span class="spring-drop__heart" aria-hidden="true">♡</span>
+        {%- endif -%}
+      </h2>
       <spring-countdown data-date="{{ section.settings.target_date | strip | escape }}"
         data-time="{{ section.settings.target_time | strip | escape }}"
         data-offset="{{ section.settings.timezone_offset | strip | escape }}">
@@ -57,7 +62,7 @@
         }}
       {%- else -%}
         <img
-          class="spring-cover"
+          class="spring-cover spring-drop__photo-fallback"
           src="{{ 'spring-sneak.webp' | asset_url }}"
           srcset="{{ 'spring-sneak-mobile.webp' | asset_url }} 720w, {{ 'spring-sneak.webp' | asset_url }} 1672w"
           sizes="(min-width: 750px) 47vw, 90vw"

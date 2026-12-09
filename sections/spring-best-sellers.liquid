@@ -11,7 +11,13 @@
   style="--best-bg: {{ section.settings.background_color }}; --best-ink: {{ section.settings.heading_color }}; --card-ink: {{ section.settings.card_text_color }}; --card-muted: {{ section.settings.card_muted_color }};"
 >
   <div class="spring-best__heading">
-    <h2 id="SpringBest-{{ section.id }}" style="--heading-image: url('{{ heading_image }}');">{{ section.settings.heading | escape }}</h2>
+    <h2
+      id="SpringBest-{{ section.id }}"
+      {% if section.settings.heading_image == blank %}class="spring-best__title--fallback"{% endif %}
+      style="--heading-image: url('{{ heading_image }}');"
+    >
+      {{- section.settings.heading | escape -}}
+    </h2>
   </div>
   {%- if featured_collection.products_count > 0 -%}
     <ul class="spring-best__grid" role="list">

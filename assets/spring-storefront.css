@@ -59,7 +59,7 @@
   position: relative;
   display: grid;
   justify-items: center;
-  gap: clamp(25px, 3.35vw, 48px);
+  gap: clamp(25px, 4.17vw, 60px);
   text-align: center;
   transform: translateY(22px);
 }
@@ -67,7 +67,7 @@
 .spring-hero__title {
   margin: 0;
   color: inherit;
-  font: 400 clamp(55px, 7.5vw, 140px) / 0.91 var(--spring-serif);
+  font: 400 clamp(55px, 6.6vw, 140px) / 0.91 var(--spring-serif);
   letter-spacing: -0.055em;
   text-shadow: 0 1px 18px rgb(36 30 27 / 42%);
   text-wrap: balance;
@@ -136,6 +136,15 @@
   text-wrap: balance;
 }
 
+.spring-drop__countdown h2 { letter-spacing: 0.045em; }
+
+.spring-drop__heart {
+  display: inline-block;
+  margin-inline-start: 0.12em;
+  transform: rotate(18deg);
+  font: 0.72em/1 Georgia, serif;
+}
+
 .spring-drop__lock {
   display: block;
   width: clamp(78px, 9vw, 129px);
@@ -199,6 +208,7 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 
 .spring-drop__photo { position: relative; aspect-ratio: 644 / 365; overflow: hidden; }
 .spring-drop__photo .spring-cover { background: #835c48; }
+.spring-drop__photo-fallback { filter: saturate(0.65) brightness(1.12) contrast(0.78); }
 
 .spring-drop__peek h2 {
   position: absolute;
@@ -289,9 +299,17 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 
 .spring-best__heading h2::first-letter { font-family: var(--spring-flourish); }
 
+.spring-best__title--fallback {
+  --heading-fallback: linear-gradient(100deg, #ad6b42 3%, #d7ae8e 18%, #4d949b 31%, #f5d0b4 49%, #934b30 66%, #384b50 83%, #a4cbd0 100%);
+}
+
 @supports (background-clip: text) {
   .spring-best__heading h2 {
-    background: var(--heading-image) center 48% / cover no-repeat var(--best-ink);
+    background-color: var(--best-ink);
+    background-image: var(--heading-image), var(--heading-fallback, none);
+    background-position: center 48%;
+    background-size: cover;
+    background-repeat: no-repeat;
     background-clip: text;
     color: transparent;
   }
@@ -302,7 +320,7 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 }
 
 @media (min-width: 750px) {
-  .spring-best__heading h2 { max-width: 74%; transform: scaleX(1.35); }
+  .spring-best__heading h2 { max-width: 69%; transform: scaleX(1.44); }
 }
 
 .spring-best__grid {
