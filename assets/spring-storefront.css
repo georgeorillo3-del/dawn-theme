@@ -34,6 +34,7 @@
   background: var(--spring-button-bg);
   color: var(--spring-button-ink);
   font: 600 1.6rem/1.2 Arial, sans-serif;
+  letter-spacing: 0;
   text-align: center;
   text-transform: uppercase;
   text-decoration: none;
@@ -59,9 +60,9 @@
   position: relative;
   display: grid;
   justify-items: center;
-  gap: clamp(25px, 4.17vw, 60px);
+  gap: clamp(25px, 3.33vw, 48px);
   text-align: center;
-  transform: translateY(22px);
+  transform: translateY(24px);
 }
 
 .spring-hero__title {
@@ -69,13 +70,43 @@
   color: inherit;
   font: 400 clamp(55px, 6.6vw, 140px) / 0.91 var(--spring-serif);
   letter-spacing: -0.055em;
-  text-shadow: 0 1px 18px rgb(36 30 27 / 42%);
   text-wrap: balance;
 }
 
-.spring-flourish { font-family: var(--spring-flourish); }
+.spring-wordmark {
+  position: relative;
+  display: block;
+  width: 3.96em;
+  height: 1.04em;
+  font: 400 clamp(65px, 6.9444vw, 145px)/1 var(--spring-serif);
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.spring-wordmark > span { position: absolute; display: block; }
+.spring-wordmark__first { left: 0; top: 3%; font-size: 0.92em; }
+.spring-wordmark__capital {
+  left: 37%;
+  top: 22%;
+  font: 400 1.13em/1 var(--spring-flourish);
+}
+.spring-wordmark__last { left: 58%; top: 11%; }
+.spring-wordmark__year {
+  left: 67.6%;
+  top: 3%;
+  display: grid;
+  width: 23.5%;
+  height: 41%;
+  padding-left: 0.16em;
+  border: 0.065em solid currentColor;
+  border-radius: 50%;
+  transform: rotate(-15deg);
+  font: italic 700 0.37em/1 Georgia, serif;
+  letter-spacing: -0.04em;
+}
+
 .spring-hero__artwork { display: block; width: min(48vw, 400px); height: auto; }
-.spring-hero .spring-button { min-width: min(254px, 100%); }
+.spring-hero .spring-button { min-width: min(253px, 100%); }
 
 .spring-hero__reviews {
   position: fixed;
@@ -534,6 +565,7 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
   .spring-hero { min-height: clamp(410px, 128vw, 590px); padding-inline: 24px; }
   .spring-hero__fallback { object-position: 90% center; }
   .spring-hero__content { transform: translateY(35px); }
+  .spring-wordmark { font-size: min(18.5vw, 94px); }
   .spring-hero__artwork { width: min(74vw, 400px); }
   .spring-hero .spring-button { min-width: 0; min-height: 44px; font-size: 1.35rem; }
   .spring-hero__reviews { min-height: 75px; width: 28px; font-size: 12px; }

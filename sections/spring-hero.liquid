@@ -1,7 +1,7 @@
 {%- liquid
   assign title = section.settings.heading
   assign collection_url = section.settings.collection_link | default: routes.all_products_collection_url
-  assign reviews_url = section.settings.reviews_link | default: '/pages/reviews'
+  assign reviews_url = section.settings.reviews_link | default: pages.reviews.url | default: pages.contact.url
 -%}
 <section
   class="spring spring-hero"
@@ -25,7 +25,7 @@
     >
   {%- endif -%}
   <div class="spring-hero__content">
-    <h1 id="SpringHero-{{ section.id }}" class="spring-hero__title">
+    <h1 id="SpringHero-{{ section.id }}" class="spring-hero__title" aria-label="{{ title | escape }}">
       {%- if section.settings.title_artwork != blank -%}
         {{
           section.settings.title_artwork
@@ -34,7 +34,11 @@
             alt: title, class: 'spring-hero__artwork', loading: 'eager'
         }}
       {%- elsif title == 'Spring Break' -%}
-        Spring <span class="spring-flourish">B</span>reak
+        <span class="spring-wordmark" aria-hidden="true">
+          <span class="spring-wordmark__first">Spring</span>
+          <span class="spring-wordmark__capital">B</span><span class="spring-wordmark__last">reak</span>
+          <span class="spring-wordmark__year">84’</span>
+        </span>
       {%- else -%}
         {{ title | escape }}
       {%- endif -%}
@@ -44,8 +48,8 @@
     {%- endif -%}
   </div>
 </section>
-{%- if section.settings.reviews_label != blank -%}
-  <a class="spring spring-hero__reviews" href="{{ reviews_url }}"
+{%- if section.settings.reviews_label != blank and reviews_url != blank -%}
+  <a class="spring spring-hero__reviews" href="{{ reviews_url | escape }}"
     style="--reviews-bg: {{ section.settings.reviews_background }}; --reviews-ink: {{ section.settings.reviews_text }};">
     {{ section.settings.reviews_label | escape }}
   </a>
