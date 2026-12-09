@@ -25,6 +25,12 @@
     {%- endif -%}
     {%- liquid
       assign contact_form_class = 'isolate'
+      assign comment_label = 'templates.contact.form.comment' | t
+      assign submit_label = 'templates.contact.form.send' | t
+      if page.handle == 'reviews'
+        assign comment_label = 'Your review'
+        assign submit_label = 'Send review'
+      endif
       if settings.animations_reveal_on_scroll
         assign contact_form_class = 'isolate scroll-trigger animate--slide-in'
       endif
@@ -33,7 +39,11 @@
       {%- if form.posted_successfully? -%}
         <h2 class="form-status form-status-list form__message" tabindex="-1" autofocus>
           {{- 'icon-success.svg' | inline_asset_content -}}
-          {{ 'templates.contact.form.post_success' | t }}
+          {%- if page.handle == 'reviews' -%}
+            Thank you for sharing your review.
+          {%- else -%}
+            {{ 'templates.contact.form.post_success' | t }}
+          {%- endif -%}
         </h2>
       {%- elsif form.errors -%}
         <div class="form__message">
@@ -99,6 +109,13 @@
           {%- endif -%}
         </div>
       </div>
+      {%- if page.handle == 'reviews' -%}
+        <div class="field">
+          <input type="text" id="ContactForm-product" class="field__input" name="contact[Product]"
+            value="{{ form.Product | escape }}" placeholder="Product name" required>
+          <label class="field__label" for="ContactForm-product">Product name *</label>
+        </div>
+      {%- else -%}
       <div class="field">
         <input
           type="tel"
@@ -112,23 +129,25 @@
         >
         <label class="field__label" for="ContactForm-phone">{{ 'templates.contact.form.phone' | t }}</label>
       </div>
+      {%- endif -%}
       <div class="field">
         <textarea
           rows="10"
           id="ContactForm-body"
           class="text-area field__input"
-          name="contact[{{ 'templates.contact.form.comment' | t }}]"
-          placeholder="{{ 'templates.contact.form.comment' | t }}"
+          name="contact[{{ comment_label }}]"
+          placeholder="{{ comment_label }}"
+          {% if page.handle == 'reviews' %}required{% endif %}
         >
           {{- form.body -}}
         </textarea>
         <label class="form__label field__label" for="ContactForm-body">
-          {{- 'templates.contact.form.comment' | t -}}
+          {{- comment_label -}}{% if page.handle == 'reviews' %} *{% endif %}
         </label>
       </div>
       <div class="contact__button">
         <button type="submit" class="button">
-          {{ 'templates.contact.form.send' | t }}
+          {{ submit_label }}
         </button>
       </div>
     {%- endform -%}
