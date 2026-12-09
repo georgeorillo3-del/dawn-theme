@@ -2,6 +2,8 @@
 
 Test 1 is a Spring Break homepage built from three Shopify sections. Test 2 is the reusable `product-miniature` Liquid snippet. The theme is based on Shopify Dawn v15.4.1 and uses Liquid, CSS and vanilla JavaScript. It keeps Dawn’s header, cart components and product template.
 
+The assignment is the published theme on the [development storefront](https://dawn-theme-k1qiinej.myshopify.com/). Open the store directly and enter its storefront password.
+
 ## Run locally
 
 Install Node.js 22+ and Shopify CLI 4.8+, then sign in with theme access to a development store.
