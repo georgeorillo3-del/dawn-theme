@@ -8,6 +8,8 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const store = process.argv[2];
 const verifyOnly = process.argv[3] === '--verify';
+const refreshImages = process.argv[3] === '--refresh-images';
+assert.ok(process.argv[3] === undefined || verifyOnly || refreshImages, 'Unknown catalog operation');
 const marker = 'spring-break-sample';
 const collectionHandle = 'best-sellers';
 const manifest = JSON.parse(await readFile(new URL('./products.json', import.meta.url)));
@@ -77,6 +79,7 @@ if (fabricDefinition) assert.equal(fabricDefinition.type.name, 'single_line_text
 const productFields = `
   id handle status tags publishedOnPublication(publicationId: $publication)
   fabric: metafield(namespace:"custom", key:"fabric") { value }
+  media(first: 30) { nodes { id ... on MediaImage { alt image { url } } } }
   variants(first: 10) {
     nodes {
       id price compareAtPrice inventoryQuantity selectedOptions { name value }
@@ -107,8 +110,17 @@ async function stageFiles(missing) {
       const form = new FormData();
       target.parameters.forEach(({ name: key, value }) => form.append(key, value));
       form.append('file', new Blob([bytes], { type: 'image/jpeg' }), name);
-      const response = await fetch(target.url, { method: 'POST', body: form, signal: AbortSignal.timeout(45_000) });
-      assert.ok(response.ok, `Staging ${name} failed with HTTP ${response.status}`);
+      // Each target points at a temporary object, so a transient connection error
+      // can be retried here without creating duplicate Shopify files.
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        const response = await fetch(target.url, { method: 'POST', body: form, signal: AbortSignal.timeout(45_000) })
+          .catch(() => null);
+        if (response?.ok) return;
+        if (attempt === 3 || (response && response.status < 500 && response.status !== 429)) {
+          throw new Error(`Staging ${name} failed (${response?.status ?? 'network error'}).`);
+        }
+        await delay(1000 * 2 ** attempt);
+      }
     }));
   }
 
@@ -193,12 +205,73 @@ async function collectionProducts() {
   }`, { publication: publication.id })).collectionByHandle;
 }
 
+async function updateFileReferences(files) {
+  if (!files.length) return;
+  const response = await graphql(`mutation ($files:[FileUpdateInput!]!) {
+    fileUpdate(files:$files) { userErrors { field message } }
+  }`, { files });
+  check(response.fileUpdate);
+}
+
+// Attach replacements first. Keep old files in Shopify Files for rollback and
+// never detach a merchant-uploaded photo or change a variant's other fields.
+async function refreshFixtureImages(products) {
+  const assignments = manifest.map((fixture, index) => {
+    const product = products[index];
+    assert.ok(product && product.handle === fixture.handle, `Missing sample: ${fixture.handle}`);
+    assert.equal(product.variants.nodes.length, fixture.media.length);
+    return fixture.media.map((photo) => {
+      const variant = product.variants.nodes.find(({ selectedOptions }) =>
+        selectedOptions.length === 1 && selectedOptions[0].name === 'Color' && selectedOptions[0].value === photo.color);
+      assert.ok(variant, `Missing sample color: ${photo.alt}`);
+      const prefix = `${fixture.handle}-${photo.color.toLowerCase()}-`;
+      const gallery = product.media.nodes.filter((media) => {
+        if (!media.image?.url || media.alt !== photo.alt) return false;
+        const filename = new URL(media.image.url).pathname.split('/').pop();
+        return filename.startsWith(prefix) && /^[a-f0-9]{8}\.jpg$/.test(filename.slice(prefix.length));
+      });
+      assert.ok(variant.media.nodes.length && variant.media.nodes.every(({ id }) => gallery.some((m) => m.id === id)),
+        `Unexpected media on ${photo.alt}. Check the product before refreshing.`);
+      return { product, variant, photo, gallery };
+    });
+  });
+
+  await prepareFiles(images);
+  const links = assignments.flat();
+  await updateFileReferences(links.filter(({ gallery, photo }) => !gallery.some(({ id }) => id === photo.id))
+    .map(({ product, photo }) => ({ id: photo.id, referencesToAdd: [product.id] })));
+
+  for (const group of assignments) {
+    const variants = group.filter(({ photo, variant }) => !variant.media.nodes.some(({ id }) => id === photo.id))
+      .map(({ photo, variant }) => ({ id: variant.id, mediaId: photo.id }));
+    if (!variants.length) continue;
+    const product = group[0].product;
+    const response = await graphql(`mutation ($product:ID!, $variants:[ProductVariantsBulkInput!]!) {
+      productVariantsBulkUpdate(productId:$product, variants:$variants) { userErrors { field message } }
+    }`, { product: product.id, variants });
+    check(response.productVariantsBulkUpdate);
+    console.log(`Updated ${variants.length} images on ${product.handle}.`);
+  }
+
+  const current = Object.values(await productsByHandle()).flatMap((product) => product.variants.nodes);
+  for (const { photo, variant } of links) {
+    const updated = current.find(({ id }) => id === variant.id);
+    assert.ok(updated?.media.nodes.some(({ id }) => id === photo.id), `Waiting for ${photo.alt}. Retry the refresh.`);
+  }
+  await updateFileReferences(links.flatMap(({ gallery, photo, product }) => gallery
+    .filter(({ id }) => id !== photo.id)
+    .map(({ id }) => ({ id, referencesToRemove: [product.id] }))));
+}
+
 let existing = Object.values(await productsByHandle());
 for (const product of existing.filter(Boolean)) {
   assert.ok(product.tags.includes(marker), `Product handle is already taken: ${product.handle}`);
 }
 
-if (!verifyOnly) {
+if (refreshImages) {
+  await refreshFixtureImages(existing);
+  existing = Object.values(await productsByHandle());
+} else if (!verifyOnly) {
   if (!fabricDefinition) {
     const result = await graphql(`mutation {
       metafieldDefinitionCreate(definition:{name:"Fabric", namespace:"custom", key:"fabric",
@@ -268,8 +341,8 @@ for (const [index, fixture] of manifest.entries()) {
     const variant = product.variants.nodes.find(({ selectedOptions }) =>
       selectedOptions.some((option) => option.name === 'Color' && option.value === color));
     assert.ok(variant, `Missing variant: ${fixture.title}, ${color}`);
-    const image = variant.media.nodes.find((file) => file.alt === alt);
-    assert.ok(image?.image?.url && new URL(image.image.url).pathname.endsWith(`/${name}`),
+    const image = variant.media.nodes[0];
+    assert.ok(image?.alt === alt && image.image?.url && new URL(image.image.url).pathname.endsWith(`/${name}`),
       `Incorrect image for ${fixture.title}, ${color}`);
     assignedImages.add(image.id);
     const regular = fixture.regularColors?.includes(color);
