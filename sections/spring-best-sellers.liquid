@@ -1,6 +1,6 @@
 {%- liquid
   assign featured_collection = section.settings.collection
-  assign heading_image = 'spring-lettering.webp' | asset_url
+  assign heading_image = 'spring-coast.webp' | asset_url
   if section.settings.heading_image != blank
     assign heading_image = section.settings.heading_image | image_url: width: 1600
   endif
@@ -13,7 +13,7 @@
   <div class="spring-best__heading">
     <h2
       id="SpringBest-{{ section.id }}"
-      {% if section.settings.heading_image == blank %}class="spring-best__title--fallback"{% endif %}
+      class="{% if section.settings.heading_image == blank %}spring-best__title--fallback{% endif %}{% if section.settings.heading == 'Best sellers' %} spring-best__title--campaign{% endif %}"
       style="--heading-image: url('{{ heading_image }}');"
     >
       {{- section.settings.heading | escape -}}

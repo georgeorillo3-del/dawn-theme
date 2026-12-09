@@ -1,6 +1,6 @@
 .spring {
   --spring-serif: 'Instrument Serif', Georgia, serif;
-  --spring-script: 'Bilbo Swash Caps', cursive;
+  --spring-script: 'La Belle Aurore', cursive;
   --spring-flourish: 'Pinyon Script', cursive;
   --spring-focus: #174d60;
   font-family: Arial, Helvetica, sans-serif;
@@ -56,7 +56,20 @@
   color: var(--hero-ink);
 }
 
+.spring-hero:has(.spring-hero__fallback)::before,
+.spring-drop__photo:has(.spring-drop__photo-fallback)::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url('spring-grain.svg') repeat;
+  opacity: 0.23;
+  pointer-events: none;
+  content: '';
+}
+
+.spring-hero__fallback { filter: saturate(0.92) contrast(1.16); }
 .spring-hero__content {
+  z-index: 2;
   position: relative;
   display: grid;
   justify-items: center;
@@ -84,13 +97,18 @@
 }
 
 .spring-wordmark > span { position: absolute; display: block; }
-.spring-wordmark__first { left: 0; top: 3%; font-size: 0.92em; }
+.spring-wordmark__first { left: 0; top: 7%; font-size: 0.92em; }
 .spring-wordmark__capital {
   left: 37%;
-  top: 22%;
+  top: 18%;
   font: 400 1.13em/1 var(--spring-flourish);
 }
-.spring-wordmark__last { left: 58%; top: 11%; }
+.spring-wordmark__last {
+  left: 58%;
+  top: 12%;
+  transform-origin: left;
+  transform: scaleX(1.17);
+}
 .spring-wordmark__year {
   left: 67.6%;
   top: 3%;
@@ -158,55 +176,56 @@
   text-align: center;
 }
 
-.spring-drop__countdown-content { position: relative; }
+.spring-drop__countdown-content { position: relative; top: -2px; }
 
 .spring-drop h2 {
   margin: 0;
   color: inherit;
-  font: 400 clamp(34px, 3.3vw, 58px) / 1.05 var(--spring-script);
+  font: 400 clamp(27px, 2.73vw, 50px) / 1.27 var(--spring-script);
   text-wrap: balance;
 }
 
-.spring-drop__countdown h2 { letter-spacing: 0.045em; }
+.spring-drop__countdown h2 { letter-spacing: 0.005em; }
 
 .spring-drop__heart {
   display: inline-block;
-  margin-inline-start: 0.12em;
-  transform: rotate(18deg);
-  font: 0.72em/1 Georgia, serif;
+  width: 0.72em;
+  height: 1.1em;
+  margin-inline-start: 0.3em;
+  vertical-align: -0.26em;
 }
 
 .spring-drop__lock {
   display: block;
   width: clamp(78px, 9vw, 129px);
   height: auto;
-  margin: 0 auto 18px;
+  margin: 0 auto 23px;
 }
 
-spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
+spring-countdown { display: block; margin-top: clamp(18px, 3vw, 43px); }
 
 .spring-timer {
   display: flex;
   justify-content: center;
-  gap: clamp(5px, 0.8vw, 12px);
+  gap: clamp(8px, 0.8vw, 12px);
 }
 
 .spring-timer__unit { position: relative; }
 .spring-timer__unit + .spring-timer__unit::before {
   position: absolute;
   inset: 0 auto auto 0;
-  transform: translateX(-110%);
+  transform: translateX(-115%);
   content: ':';
-  font-size: 25px;
+  font-size: clamp(17px, 1.74vw, 25px);
   font-weight: 700;
   line-height: clamp(42px, 4.16vw, 60px);
 }
 
-.spring-timer__digits { display: flex; justify-content: center; gap: 3px; }
+.spring-timer__digits { display: flex; justify-content: center; gap: 4px; }
 
 .spring-timer__digits span {
   display: grid;
-  width: clamp(26px, 3.22vw, 46px);
+  width: clamp(26px, 3.25vw, 46.8px);
   height: clamp(42px, 4.16vw, 60px);
   place-items: center;
   border-radius: 4px;
@@ -220,8 +239,8 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 
 .spring-timer__label {
   display: block;
-  margin-top: 5px;
-  font: 400 clamp(21px, 2vw, 29px) / 1.2 var(--spring-script);
+  margin-top: 16px;
+  font: 400 clamp(17px, 1.52vw, 26px) / 1.25 var(--spring-script);
 }
 
 .spring-drop__expired { margin: 0; font-weight: 600; }
@@ -239,15 +258,17 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 
 .spring-drop__photo { position: relative; aspect-ratio: 644 / 365; overflow: hidden; }
 .spring-drop__photo .spring-cover { background: #835c48; }
-.spring-drop__photo-fallback { filter: saturate(0.65) brightness(1.12) contrast(0.78); }
+.spring-drop__photo-fallback { filter: saturate(0.88) brightness(1.04) contrast(0.89); }
+.spring-drop__photo:has(.spring-drop__photo-fallback)::before { opacity: 0.11; }
 
 .spring-drop__peek h2 {
   position: absolute;
-  inset: auto 12px 8px;
+  z-index: 2;
+  inset: auto 14px 6px;
   color: var(--peek-heading-ink);
   font: italic 400 clamp(40px, 5.1vw, 85px) / 1 var(--spring-serif);
-  letter-spacing: -0.055em;
-  text-shadow: 0 1px 7px rgb(52 22 7 / 53%);
+  letter-spacing: -0.027em;
+  text-shadow: 0 1px 7px rgb(52 22 7 / 15%);
 }
 
 .spring-drop__peek-content { display: flex; flex-direction: column; justify-content: flex-end; }
@@ -325,7 +346,8 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
   padding-inline: 0.12em;
   color: var(--best-ink);
   font: 400 clamp(74px, 16vw, 260px) / 0.96 var(--spring-serif);
-  letter-spacing: -0.065em;
+  letter-spacing: -0.037em;
+  word-spacing: 0.015em;
   overflow-wrap: anywhere;
 }
 
@@ -339,7 +361,7 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
   .spring-best__heading h2 {
     background-color: var(--best-ink);
     background-image: var(--heading-image), var(--heading-fallback, none);
-    background-position: center 48%;
+    background-position: center 66%;
     background-size: cover;
     background-repeat: no-repeat;
     background-clip: text;
@@ -352,7 +374,8 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 }
 
 @media (min-width: 750px) {
-  .spring-best__heading h2 { max-width: 69%; transform: scaleX(1.44); }
+  .spring-best__heading h2 { max-width: 73%; transform: scaleX(1.33); }
+  .spring-best__heading .spring-best__title--campaign { transform: translateY(10%) scale(1.33, 1.27); }
 }
 
 .spring-best__grid {
@@ -563,12 +586,12 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
   .spring-hero__reviews { min-height: 75px; width: 28px; font-size: 12px; }
   .spring-drop { grid-template-columns: 1fr; padding: 12px; }
   .spring-drop__countdown { min-height: 310px; }
-  .spring-drop__countdown h2 { font-size: clamp(30px, 9vw, 48px); }
+  .spring-drop__countdown h2 { font-size: clamp(24px, 7.4vw, 43px); }
   .spring-drop__peek { row-gap: 15px; }
   .spring-best__heading h2 { font-size: clamp(60px, 18vw, 125px); }
+  .spring-best__heading .spring-best__title--campaign { transform: translateY(7%) scale(1.13, 1.22); }
   .spring-best__grid { grid-template-columns: repeat(2, minmax(0, 214px)); gap: 12px; padding-inline: 22px; }
   .miniature__details { padding-inline: 5px; }
-
 }
 
 @media (max-width: 899px) {

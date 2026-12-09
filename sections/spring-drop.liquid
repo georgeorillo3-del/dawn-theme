@@ -16,19 +16,22 @@
           class: 'spring-cover', alt: '', loading: 'lazy'
       }}
     {%- else -%}
-      <img class="spring-cover" src="{{ 'spring-drop-pattern.webp' | asset_url }}" alt="" width="880" height="660" loading="lazy">
+      <img class="spring-cover" src="{{ 'spring-drop-pattern.svg' | asset_url }}" alt="" width="692" height="519" loading="lazy">
     {%- endif -%}
     <div class="spring-drop__countdown-content">
       {%- if section.settings.countdown_artwork != blank -%}
         {{ section.settings.countdown_artwork | image_url: width: 300 | image_tag: class: 'spring-drop__lock', alt: '', loading: 'lazy' }}
       {%- else -%}
-        <img class="spring-drop__lock" src="{{ 'spring-drop-lock.webp' | asset_url }}" alt=""
+        <img class="spring-drop__lock" src="{{ 'spring-drop-lock.svg' | asset_url }}" alt=""
           width="129" height="104" loading="lazy">
       {%- endif -%}
       <h2 id="{{ panel_id }}">
         {{- section.settings.heading | escape -}}
         {%- if section.settings.heading == 'New drop coming soon' -%}
-          <span class="spring-drop__heart" aria-hidden="true">♡</span>
+          <svg class="spring-drop__heart" aria-hidden="true" viewBox="0 0 29 44" fill="none" stroke="currentColor"
+            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 38C3 16 0 1 5 2c4 1 5 9 5 16C24 1 31 6 24 15L2 42"/>
+          </svg>
         {%- endif -%}
       </h2>
       <spring-countdown data-date="{{ section.settings.target_date | strip | escape }}"
