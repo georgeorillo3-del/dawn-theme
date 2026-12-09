@@ -28,7 +28,9 @@ shopify theme push --store your-store.myshopify.com --unpublished --theme "Sprin
 | Spring drop teaser | Countdown heading, background and artwork, date `YYYY-MM-DD`, 24-hour time `HH:MM`, UTC offset `±HH:MM` at the target date, expiry message, sneak-peek photo and caption, newsletter text, and panel and button colors |
 | Spring best sellers | Heading text and photo, collection, product limit, section background, and product text colors |
 
-The countdown shows days, hours, and seconds and uses the full configured time for expiry. It uses the configured offset throughout, including when a visitor is in a different timezone. Adjust the offset for daylight saving time at the target date. Newsletter submissions use Shopify’s native customer form and tag contacts `newsletter`. Shopify controls whether an address is immediately subscribed or needs to confirm through double opt-in.
+By default, the fixed **Reviews** tab opens the store’s [Reviews page](https://dawn-theme-k1qiinej.myshopify.com/pages/reviews). It uses Dawn’s contact template with product and review fields. Feedback goes to the store privately. To recreate this on another store, publish a page with handle `reviews` and the `contact` template, or choose a review service URL in the hero. The contact page is the fallback when available.
+
+The sample countdown ends on March 7, 2027 at 10:00 UTC−06:00. It shows days, hours and seconds and uses the full configured time for expiry. The offset is fixed, so check daylight saving time when changing the launch date. Newsletter submissions use Shopify’s native customer form and tag contacts `newsletter`. Shopify controls whether an address is immediately subscribed or needs to confirm through double opt-in.
 
 Render the card with a product, section ID and unique card index. It uses the product’s `Color` option and prefers Shopify’s native swatch when configured. With additional options such as Size, each color uses the corresponding selected-option variant when available, then an available variant in that color. The `+` link opens the full product page. The card works with Dawn’s drawer, notification and page cart settings. This theme defaults to Drawer under **Theme settings → Cart**.
 
@@ -49,7 +51,7 @@ Render the card with a product, section ID and unique card index. It uses the pr
 
 Use the merchant-owned single-line product metafield `custom.fabric` for the muted subtitle. Apply the exact product tags `Final Sale` and `Clearance` to display the corresponding badges. The card shows compare-at pricing only when the selected variant’s compare-at price exceeds its price.
 
-The six fixtures and 25 original product illustrations are in [catalog](catalog). An authenticated Shopify CLI can seed the fixtures and verify the resulting product, inventory, publication, collection and image relationships. The script reuses existing fixtures by handle, rejects unrelated products with conflicting handles, and leaves the other members of an existing Best sellers collection in place. Run it only on a development store.
+The six fixtures and 25 color-specific product photos are in [catalog](catalog). An authenticated Shopify CLI can seed the fixtures and verify the resulting product, inventory, publication, collection and image relationships. The script reuses existing fixtures by handle, rejects unrelated products with conflicting handles, and leaves the other members of an existing Best sellers collection in place. Run it only on a development store.
 
 ```sh
 shopify store auth --store your-store.myshopify.com --scopes read_products,write_products,read_files,write_files,read_locations,write_inventory,read_publications,write_publications
@@ -57,18 +59,26 @@ node catalog/seed.mjs your-store.myshopify.com
 node catalog/seed.mjs your-store.myshopify.com --verify
 ```
 
+To refresh photos on an existing set of seeded products, run `node catalog/seed.mjs your-store.myshopify.com --refresh-images`. This mode requires the `spring-break-sample` tag and checks the expected options and media names. It attaches the new images, verifies the variant assignments, then removes the old product associations. The original files remain in Shopify Files.
+
 ## Reference and assets
 
-The supplied desktop screenshots guided the layout, typography, palette and component geometry. The theme uses original generated editorial photos and original illustrations for the pattern, countdown and catalog. The title uses live text until the original artwork is available. Image generation prompts specified a retro poolside fashion portrait in teal and peach for the hero, a tightly cropped vintage coupe with red taillights for the teaser, and a close-up of coral fabric and teal pool water for the heading. The reference screenshots are excluded from the repository. The bundled typefaces are distributed under their respective [SIL Open Font Licenses](licenses), and Dawn’s [license](LICENSE.md) applies to upstream theme code.
+The original Figma layers were unavailable. The supplied hero, teaser, overview and card screenshots guided desktop dimensions, typography and color. The poolside and coupe photographs and all 25 catalog images are generated approximations. See the [image prompts and references](catalog/ART-DIRECTION.md). The handwritten pattern, heart lock and bag icon are SVGs. The Spring Break wordmark uses styled text with an oval year detail by default. Set **Title artwork** to replace it. Best sellers stays editable text filled with a photo using CSS `background-clip: text`.
 
-The mobile layout is an adaptation of the desktop references. With layer exports and mobile and hidden-state references, the next pass would replace the stand-in imagery and title artwork, refine type and spacing, and compare the final 375 px and sale or unavailable states with the design. Set the Reviews tab to the merchant’s actual review destination in the theme editor.
+The bundled typefaces are Instrument Serif, Pinyon Script and La Belle Aurore. Their [SIL Open Font Licenses](licenses) accompany the repository. Dawn’s [license](LICENSE.md) applies to upstream theme code.
+
+### With more time
+
+Compare the typography, photos and sale states against the original layers and replace the approximations with licensed campaign assets. Check the responsive adaptation against a supplied mobile frame and test on physical iOS and Android devices. A merchant with a review platform can set the tab to its public listing.
 
 ## Verification
 
-- Shopify CLI 4.8 Theme Check and strict theme upload completed with no errors. Theme Check reports nine warnings in upstream Dawn code.
-- Opened the password-protected Shopify draft at 1440 px and 375 px. Checked the 810 px hero, 567 px teaser, 264 px heading area, and 214 × 415 px desktop card with a 214 × 320 px image. The product grid displayed four and two columns with no horizontal overflow.
+- Shopify CLI 4.8 Theme Check reported zero errors and zero warnings. A strict theme upload succeeded and Shopify’s validator passed all 17 submitted source files. After publication, 26 files matched the local release byte for byte. The homepage template matched after removing Shopify’s generated comment.
+- Checked the Shopify storefront and CLI preview at 1440 px and 375 px. The 1440 px layout measured 810 px for the hero, 567 px for the teaser and 264 px for the heading area. Desktop cards measured 214 × 415 px with a 214 × 320 px image. The grid displayed four and two columns respectively with no horizontal overflow.
+- Opened the collection and Reviews links and confirmed that the product feedback form rendered. Tested changes to the hero, countdown and product limit in the theme editor and restored the original settings.
 - Verified keyboard focus on Reviews and keyboard selection on swatches. Checked the accessible overflow link, fabric subtitle, compare-at pricing, sale tags, unavailable variant, and swatch changes to the image, alt text, price and variant URL. The overflow destination rendered the Dawn product page through the CLI preview.
-- Checked the selected variant in the live AJAX cart, the header count, the drawer, duplicate-click prevention, and an unavailable-variant response from Shopify. The preview stayed on the homepage during add-to-cart.
+- Checked the selected variant in the AJAX cart, the header count, the drawer and duplicate-click prevention without a page reload. Delaying Dawn’s drawer script still produced the correct cart when it loaded. Shopify returned HTTP 422 for sold-out Lagoon, the card displayed the error and the button became available again.
 - Verified all 25 variant-to-image relationships in the Shopify Admin API and confirmed that the six products are active, in the Best sellers collection, and published to the Online Store.
 - Verified that the live countdown advanced without live announcements. A future date in the browser clock triggered the expiry message and hid the timer in the Shopify CLI preview.
-- Verified that the newsletter rejected an invalid address before submission. Shopify's protected form did not complete the test signup, and an Admin API lookup found no record for the test address. Signup confirmation, server-side form feedback, and stored consent remain unverified.
+- Verified the inline newsletter error for an invalid address. Shopify challenged a valid submission with hCaptcha. The incomplete submission produced no customer record in the Admin API. To finish this check, complete a test signup and compare the success message with the email marketing status under **Customers** in Shopify.
+- The storefront password worked in the draft test and the published theme loaded at the regular store URL. Repeated automated sign-ins encountered HTTP 429 responses. Browser logs included blocked Shopify-hosted Shop Pay and font requests. These checks did not reveal an uncaught exception in the theme code.
