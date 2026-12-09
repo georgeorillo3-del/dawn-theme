@@ -1,0 +1,39 @@
+{% doc %}
+  Renders removable values and price ranges for the active filters.
+
+  @param {object} results - Collection or search results with filters.
+{% enddoc %}
+
+{%- for filter in results.filters -%}
+  {%- for value in filter.active_values -%}
+    <facet-remove>
+      <a href="{{ value.url_to_remove }}" class="active-facets__button active-facets__button--light">
+        <span class="active-facets__button-inner button button--tertiary">
+          {{ filter.label | escape }}: {{ value.label | escape }}
+          <span class="svg-wrapper">
+            {{- 'icon-close-small.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">{{ 'products.facets.clear_filter' | t }}</span>
+        </span>
+      </a>
+    </facet-remove>
+  {%- endfor -%}
+
+  {%- if filter.type == 'price_range' -%}
+    {% assign min = filter.min_value.value %}
+    {% assign max = filter.max_value.value %}
+    {%- if min != null or max != null -%}
+      <facet-remove>
+        <a href="{{ filter.url_to_remove }}" class="active-facets__button active-facets__button--light">
+          <span class="active-facets__button-inner button button--tertiary">
+            {{ min | default: 0 | money }} - {{ max | default: filter.range_max | money }}
+            <span class="svg-wrapper">
+              {{- 'icon-close-small.svg' | inline_asset_content -}}
+            </span>
+            <span class="visually-hidden">{{ 'products.facets.clear_filter' | t }}</span>
+          </span>
+        </a>
+      </facet-remove>
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
