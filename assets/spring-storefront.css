@@ -255,7 +255,7 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 
 .spring-notify label {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   font-size: 1.6rem;
   line-height: 1.3;
 }
@@ -264,7 +264,7 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
   display: flex;
   align-items: stretch;
   gap: 8px;
-  border-bottom: 1px solid currentColor;
+  border-bottom: 2px solid color-mix(in srgb, currentColor, transparent 50%);
 }
 
 .spring-notify input[type='email'] {
@@ -280,14 +280,14 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
   font-size: 16px;
 }
 
-.spring-notify input::placeholder { color: inherit; opacity: 0.78; }
+.spring-notify input::placeholder { color: inherit; font-size: 1.15rem; opacity: 0.84; }
 
 .spring-notify__controls button {
   flex: 0 0 auto;
   min-height: 42px;
   padding: 0 0 0 8px;
   border-radius: 0;
-  font-size: 1.5rem;
+  font-size: 1.6rem;
 }
 
 .spring-notify__controls button:hover { border-color: transparent; text-decoration: underline; }
@@ -302,6 +302,7 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
   font-size: 1.3rem;
 }
 
+.spring-notify__feedback:empty { margin: 0; padding: 0; }
 .spring-notify__feedback ul { margin: 0; padding: 0; list-style: none; }
 
 .spring-best {

@@ -71,8 +71,8 @@
       {%- endif -%}
       <h2>{{ section.settings.peek_heading | escape }}</h2>
     </div>
-    <div class="spring-drop__peek-content">
-      {%- form 'customer', id: form_id, class: 'spring-notify' -%}
+    <spring-signup class="spring-drop__peek-content">
+      {%- form 'customer', id: form_id, class: 'spring-notify', data-shopify-captcha: 'true' -%}
         <input type="hidden" name="contact[tags]" value="newsletter">
         <label for="{{ form_id }}-email">{{ section.settings.email_label | escape }}</label>
         <div class="spring-notify__controls">
@@ -86,19 +86,20 @@
             autocapitalize="off"
             autocorrect="off"
             required
-            {% if form.errors %}
-              aria-invalid="true" aria-describedby="{{ form_id }}-error" autofocus
-            {% endif %}
+            aria-describedby="{{ form_id }}-error"
+            {% if form.errors %}aria-invalid="true" autofocus{% endif %}
           >
           <button class="spring-button" type="submit">{{ section.settings.button_label | escape }}</button>
         </div>
-        {%- if form.errors -%}
-          <div id="{{ form_id }}-error" class="spring-notify__feedback" role="alert">{{ form.errors | default_errors }}</div>
-        {%- elsif form.posted_successfully? -%}
-          <p class="spring-notify__feedback" role="status" tabindex="-1" autofocus>{{ section.settings.success_message | escape }}</p>
-        {%- endif -%}
+        <div id="{{ form_id }}-error" class="spring-notify__feedback" role="alert" data-signup-error>
+          {%- if form.errors -%}{{ form.errors | default_errors }}{%- endif -%}
+        </div>
+        <p class="spring-notify__feedback" role="status" data-signup-status
+          {% if form.posted_successfully? %}tabindex="-1" autofocus{% endif %}>
+          {%- if form.posted_successfully? -%}{{ section.settings.success_message | escape }}{%- endif -%}
+        </p>
       {%- endform -%}
-    </div>
+    </spring-signup>
   </div>
 </section>
 
@@ -111,9 +112,9 @@
     { "type": "image_picker", "id": "pattern", "label": "Countdown background image" },
     { "type": "color", "id": "countdown_background", "label": "Countdown background", "default": "#421802" },
     { "type": "color", "id": "countdown_text", "label": "Countdown text", "default": "#fff9ef" },
-    { "type": "text", "id": "target_date", "label": "Target date (YYYY-MM-DD)", "default": "2027-03-21" },
+    { "type": "text", "id": "target_date", "label": "Target date (YYYY-MM-DD)", "default": "2027-03-07" },
     { "type": "text", "id": "target_time", "label": "Target time (24-hour HH:MM)", "default": "10:00" },
-    { "type": "text", "id": "timezone_offset", "label": "UTC offset at target time (±HH:MM)", "default": "-05:00" },
+    { "type": "text", "id": "timezone_offset", "label": "UTC offset at target time (±HH:MM)", "default": "-06:00" },
     { "type": "text", "id": "expired_message", "label": "Countdown expired message", "default": "The new drop is here." },
     { "type": "text", "id": "peek_heading", "label": "Sneak peek heading", "default": "Sneak peek..." },
     { "type": "image_picker", "id": "peek_image", "label": "Sneak peek image" },
@@ -121,7 +122,7 @@
     { "type": "color", "id": "peek_text", "label": "Signup text", "default": "#421802" },
     { "type": "color", "id": "peek_heading_color", "label": "Photo caption", "default": "#ffffff" },
     { "type": "text", "id": "email_label", "label": "Email field label", "default": "Get notified" },
-    { "type": "text", "id": "email_placeholder", "label": "Email field placeholder", "default": "Your email address" },
+    { "type": "text", "id": "email_placeholder", "label": "Email field placeholder", "default": "user@gmail.com" },
     { "type": "text", "id": "button_label", "label": "Submit button", "default": "Notify me" },
     { "type": "text", "id": "success_message", "label": "Success message", "default": "Thanks for signing up. We’ll be in touch." },
     { "type": "color", "id": "button_color", "label": "Submit button background", "default": "#fffbf8" },

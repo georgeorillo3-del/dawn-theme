@@ -51,6 +51,38 @@
     }
   }
 
+  class SpringSignup extends HTMLElement {
+    connectedCallback() {
+      // Preserve Shopify's submit handler, challenge and server-side consent flow.
+      const form = this.querySelector('form');
+      const email = form.querySelector('input[type=email]');
+      const error = form.querySelector('[data-signup-error]');
+      const status = form.querySelector('[data-signup-status]');
+      this.listeners = new AbortController();
+      const { signal } = this.listeners;
+      email.addEventListener('invalid', () => {
+        email.setAttribute('aria-invalid', 'true');
+        error.textContent = email.validationMessage;
+        status.textContent = '';
+      }, { signal });
+      email.addEventListener('input', () => {
+        email.removeAttribute('aria-invalid');
+        error.textContent = '';
+        status.textContent = '';
+      }, { signal });
+      form.addEventListener('submit', () => {
+        status.textContent = 'Complete verification if prompted.';
+      }, { capture: true, signal });
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) status.textContent = '';
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this.listeners.abort();
+    }
+  }
+
   const headerSection = 'cart-icon-bubble';
   let cartQueue = Promise.resolve();
   const pendingCarts = new WeakMap();
@@ -276,5 +308,6 @@
   }
 
   customElements.define('spring-countdown', SpringCountdown);
+  customElements.define('spring-signup', SpringSignup);
   customElements.define('product-miniature', ProductMiniature);
 })();
