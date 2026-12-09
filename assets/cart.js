@@ -29,7 +29,8 @@ class CartItems extends HTMLElement {
 
   connectedCallback() {
     this.cartUpdateUnsubscriber = subscribe(PUB_SUB_EVENTS.cartUpdate, (event) => {
-      if (event.source === 'cart-items') {
+      // A bundled drawer response already contains the current items and totals.
+      if (event.source === 'cart-items' || (event.drawerRendered && this.tagName === 'CART-DRAWER-ITEMS')) {
         return;
       }
       return this.onCartUpdate();

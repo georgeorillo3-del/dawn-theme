@@ -299,6 +299,7 @@
       if (typeof publish === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
         publish(PUB_SUB_EVENTS.cartUpdate, {
           source: 'product-miniature',
+          drawerRendered: synced && cart?.localName === 'cart-drawer',
           productVariantId: data.get('id'),
           cartData: state,
         }).catch(() => {});
