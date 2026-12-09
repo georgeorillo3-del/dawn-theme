@@ -429,10 +429,10 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
   display: flex;
   align-items: center;
   min-height: 32px;
-  padding: 2px 4px;
+  padding: 2px 6px;
   border-radius: 100px;
-  background: rgb(255 252 249 / 91%);
-  color: #302019;
+  background: rgb(255 255 255 / 82%);
+  color: #222;
 }
 
 .miniature__swatches:has(fieldset[hidden]):not(:has(a)) { display: none; }
@@ -448,7 +448,7 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 .miniature__swatches label,
 .miniature__more {
   display: grid;
-  width: 20px;
+  width: 20.5px;
   min-height: 28px;
   place-items: center;
   border-radius: 100px;
@@ -457,14 +457,14 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
   cursor: pointer;
 }
 
-.miniature__more { font-size: 18px; line-height: 1; }
+.miniature__more { width: 27px; font-size: 15px; line-height: 1; }
 
 .miniature__swatches label > span:first-child {
   display: grid;
-  width: 14px;
-  height: 14px;
+  width: 13.5px;
+  height: 13.5px;
   place-items: center;
-  border: 1px solid rgb(48 32 25 / 28%);
+  border: 1px solid rgb(48 32 25 / 8%);
   border-radius: 50%;
   background: var(--miniature-swatch, #b4aba3);
 }
@@ -481,8 +481,8 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 }
 
 .miniature__radio:checked + label > span:first-child {
-  outline: 1px solid #302019;
-  outline-offset: 2px;
+  outline: 1px solid #222;
+  outline-offset: 1px;
 }
 
 .miniature__radio[data-available='false'] + label > span:first-child {
@@ -506,8 +506,8 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
   padding: 0;
   border: 1px solid transparent;
   border-radius: 50%;
-  background: rgb(255 252 249 / 91%);
-  color: #302019;
+  background: rgb(255 255 255 / 82%);
+  color: #222;
   cursor: pointer;
 }
 
@@ -516,17 +516,7 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 .miniature__bag[aria-busy='true'] { cursor: progress; }
 .miniature__bag[aria-busy='true'] .miniature__bag-icon { display: none; }
 
-.miniature__bag-icon,
-.miniature__bag-icon svg { display: block; width: 21px; height: 21px; }
-
-.miniature__bag-icon { position: relative; }
-.miniature__bag-icon::after {
-  position: absolute;
-  inset: 9px 0 auto;
-  content: '+';
-  font: 11px/1 Arial, sans-serif;
-  text-align: center;
-}
+.miniature__bag-icon { display: block; width: 20px; height: 20px; }
 
 .miniature__spinner {
   width: 16px;
@@ -542,7 +532,8 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 
 .miniature__details {
   min-height: 95px;
-  padding: 8px 10px 10px;
+  padding: 9px 10px 8px;
+  letter-spacing: normal;
   font-size: 1.4rem;
   overflow-wrap: anywhere;
 }
@@ -550,7 +541,7 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
 .miniature__details h3,
 .miniature__details p { margin: 0; }
 
-.miniature__details h3 { color: inherit; font: 700 1.5rem/1.24 Arial, sans-serif; }
+.miniature__details h3 { color: inherit; font: 700 1.4rem/1.3 Arial, sans-serif; }
 .miniature__details a { color: inherit; text-decoration: none; }
 .miniature__details a:hover { text-decoration: underline; }
 .miniature__details .miniature__fabric { margin-top: 6px; color: var(--card-muted, #645953); }
@@ -574,11 +565,19 @@ spring-countdown { display: block; margin-top: clamp(18px, 3.1vw, 44px); }
   .spring-drop__countdown h2 { font-size: clamp(30px, 9vw, 48px); }
   .spring-drop__peek { row-gap: 15px; }
   .spring-best__heading h2 { font-size: clamp(60px, 18vw, 125px); }
-  .spring-best__grid { grid-template-columns: repeat(2, minmax(0, 214px)); gap: 12px; padding-inline: 12px; }
+  .spring-best__grid { grid-template-columns: repeat(2, minmax(0, 214px)); gap: 12px; padding-inline: 22px; }
   .miniature__details { padding-inline: 5px; }
-  .miniature__actions { inset-inline: 5px; }
+
 }
 
-@media (max-width: 360px) {
+@media (max-width: 899px) {
+  .miniature__swatches { padding-inline: 4px; }
+  .miniature__swatches label, .miniature__more { width: 20px; }
+}
+
+@media (max-width: 374px) {
+  .spring-best__grid { gap: 8px; padding-inline: 12px; }
+  .miniature__actions { inset-inline: 4px; }
+  .miniature__swatches { padding-inline: 2px; }
   .miniature__swatches label, .miniature__more { width: 18px; }
 }

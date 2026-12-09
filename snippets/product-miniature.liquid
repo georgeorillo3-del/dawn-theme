@@ -141,7 +141,11 @@
           aria-label="{% if selected.available %}Add {{ product.title | escape }} to bag{% else %}{{ product.title | escape }} is sold out{% endif %}"
           {% unless selected.available %}disabled{% endunless %}
         >
-          <span class="miniature__bag-icon" aria-hidden="true">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>
+          <svg class="miniature__bag-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none"
+            stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4.15" y="6.1" width="11.7" height="11.4" rx="1.1"/>
+            <path d="M7.6 6V4.8a2.4 2.4 0 0 1 4.8 0V6M10 9.6v4.2M7.9 11.7h4.2"/>
+          </svg>
           <span class="miniature__spinner" aria-hidden="true" hidden></span>
         </button>
       </form>
