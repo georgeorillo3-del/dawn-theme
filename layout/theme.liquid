@@ -34,6 +34,7 @@
     <script src="{{ 'details-disclosure.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'details-modal.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'search-form.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'spring-storefront.js' | asset_url }}" defer="defer"></script>
 
     {%- if settings.animations_reveal_on_scroll -%}
       <script src="{{ 'animations.js' | asset_url }}" defer="defer"></script>
@@ -256,6 +257,34 @@
     {% endstyle %}
 
     {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'spring-storefront.css' | asset_url | stylesheet_tag }}
+    {% style %}
+      @font-face {
+        font-family: 'Instrument Serif';
+        src: url('{{ 'spring-instrument.woff2' | asset_url }}') format('woff2');
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Instrument Serif';
+        src: url('{{ 'spring-instrument-italic.woff2' | asset_url }}') format('woff2');
+        font-style: italic;
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Bilbo Swash Caps';
+        src: url('{{ 'spring-bilbo.woff2' | asset_url }}') format('woff2');
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Pinyon Script';
+        src: url('{{ 'spring-pinyon.woff2' | asset_url }}') format('woff2');
+        font-weight: 400;
+        font-display: swap;
+      }
+    {% endstyle %}
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
 
     {%- if settings.cart_type == 'drawer' -%}

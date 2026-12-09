@@ -1,0 +1,57 @@
+[
+  {
+    "handle": "spring-break-tide-one-piece",
+    "title": "Tide One Piece",
+    "fabric": "Recycled nylon swim jersey",
+    "description": "A scoop-neck one piece with wide straps and a clean finish.",
+    "price": "88.00",
+    "colors": ["Ink", "Terracotta", "Lagoon"]
+  },
+  {
+    "handle": "spring-break-sol-bikini",
+    "title": "Sol Bikini",
+    "fabric": "Ribbed stretch swim knit",
+    "description": "A triangle bikini with slim ties and a matching mid-rise bottom.",
+    "price": "68.00",
+    "compareAtPrice": "84.00",
+    "regularColors": ["Sky"],
+    "colors": ["Sunflower", "Sky", "Plum", "Shell"]
+  },
+  {
+    "handle": "spring-break-dune-shirt",
+    "title": "Dune Shirt",
+    "fabric": "Cotton-linen slub",
+    "description": "An easy camp-collar shirt cut from airy cotton-linen slub.",
+    "price": "76.00",
+    "colors": ["Shell", "Olive", "Sky", "Terracotta", "Ink"]
+  },
+  {
+    "handle": "spring-break-jetty-shorts",
+    "title": "Jetty Shorts",
+    "fabric": "Washed linen",
+    "description": "Pull-on resort shorts with a wide waistband and relaxed legs.",
+    "price": "44.00",
+    "compareAtPrice": "64.00",
+    "tags": ["Clearance"],
+    "soldOutColors": ["Lagoon"],
+    "colors": ["Olive", "Lagoon", "Sunflower", "Ink", "Shell", "Plum"]
+  },
+  {
+    "handle": "spring-break-cove-wrap",
+    "title": "Cove Wrap",
+    "fabric": "Cotton voile",
+    "description": "A light cotton voile wrap with an easy side tie.",
+    "price": "36.00",
+    "compareAtPrice": "52.00",
+    "tags": ["Final Sale"],
+    "colors": ["Plum", "Terracotta", "Shell"]
+  },
+  {
+    "handle": "spring-break-harbor-tote",
+    "title": "Harbor Tote",
+    "fabric": "Heavy cotton canvas",
+    "description": "An open-top canvas tote with wide handles and reinforced seams.",
+    "price": "42.00",
+    "colors": ["Sky", "Ink", "Lagoon", "Sunflower"]
+  }
+]

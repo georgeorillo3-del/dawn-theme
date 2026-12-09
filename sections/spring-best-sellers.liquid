@@ -1,0 +1,44 @@
+{%- liquid
+  assign featured_collection = section.settings.collection
+  assign heading_image = 'spring-lettering.webp' | asset_url
+  if section.settings.heading_image != blank
+    assign heading_image = section.settings.heading_image | image_url: width: 1600
+  endif
+-%}
+<section
+  class="spring spring-best"
+  aria-labelledby="SpringBest-{{ section.id }}"
+  style="--best-bg: {{ section.settings.background_color }}; --best-ink: {{ section.settings.heading_color }}; --card-ink: {{ section.settings.card_text_color }}; --card-muted: {{ section.settings.card_muted_color }};"
+>
+  <div class="spring-best__heading">
+    <h2 id="SpringBest-{{ section.id }}" style="--heading-image: url('{{ heading_image }}');">{{ section.settings.heading | escape }}</h2>
+  </div>
+  {%- if featured_collection.products_count > 0 -%}
+    <ul class="spring-best__grid" role="list">
+      {%- for product in featured_collection.products limit: section.settings.product_limit -%}
+        <li>
+          {%- render 'product-miniature', product: product, section_id: section.id, card_index: forloop.index -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- elsif request.design_mode -%}
+    <p class="spring-best__empty">Select a collection with products available on the Online Store.</p>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Spring best sellers",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Best sellers" },
+    { "type": "image_picker", "id": "heading_image", "label": "Photo inside heading text" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#ffffff" },
+    { "type": "color", "id": "heading_color", "label": "Heading color fallback", "default": "#163d46" },
+    { "type": "color", "id": "card_text_color", "label": "Product text color", "default": "#111111" },
+    { "type": "color", "id": "card_muted_color", "label": "Product subtitle color", "default": "#626262" },
+    { "type": "collection", "id": "collection", "label": "Product collection" },
+    { "type": "range", "id": "product_limit", "label": "Products to show", "min": 2, "max": 24, "step": 1, "default": 8 }
+  ],
+  "presets": [{ "name": "Spring best sellers" }]
+}
+{% endschema %}

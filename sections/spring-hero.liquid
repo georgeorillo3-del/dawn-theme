@@ -1,0 +1,76 @@
+{%- liquid
+  assign title = section.settings.heading
+  assign collection_url = section.settings.collection_link | default: routes.all_products_collection_url
+  assign reviews_url = section.settings.reviews_link | default: '/pages/reviews'
+-%}
+<section
+  class="spring spring-hero"
+  aria-labelledby="SpringHero-{{ section.id }}"
+  style="--hero-bg: {{ section.settings.background_color }}; --hero-ink: {{ section.settings.text_color }}; --hero-button: {{ section.settings.button_color }}; --hero-button-ink: {{ section.settings.button_text_color }};"
+>
+  {%- if section.settings.background_image != blank -%}
+    {{
+      section.settings.background_image
+      | image_url: width: 2400
+      | image_tag: widths: '480, 750, 1100, 1440, 1920, 2400', sizes: '100vw', class: 'spring-cover',
+        alt: '', loading: 'eager', fetchpriority: 'high'
+    }}
+  {%- else -%}
+    <img
+      class="spring-cover spring-hero__fallback"
+      src="{{ 'spring-coast.webp' | asset_url }}"
+      srcset="{{ 'spring-coast-mobile.webp' | asset_url }} 860w, {{ 'spring-coast.webp' | asset_url }} 1672w"
+      sizes="(max-width: 749px) max(100vw, 860px), 100vw"
+      alt="" width="1672" height="941" fetchpriority="high" loading="eager"
+    >
+  {%- endif -%}
+  <div class="spring-hero__content">
+    <h1 id="SpringHero-{{ section.id }}" class="spring-hero__title">
+      {%- if section.settings.title_artwork != blank -%}
+        {{
+          section.settings.title_artwork
+          | image_url: width: 1360
+          | image_tag: widths: '320, 520, 680, 1020, 1360', sizes: '(min-width: 750px) 400px, 74vw',
+            alt: title, class: 'spring-hero__artwork', loading: 'eager'
+        }}
+      {%- elsif title == 'Spring Break' -%}
+        Spring <span class="spring-flourish">B</span>reak
+      {%- else -%}
+        {{ title | escape }}
+      {%- endif -%}
+    </h1>
+    {%- if section.settings.button_label != blank -%}
+      <a class="spring-button" href="{{ collection_url }}">{{ section.settings.button_label | escape }}</a>
+    {%- endif -%}
+  </div>
+</section>
+{%- if section.settings.reviews_label != blank -%}
+  <a class="spring spring-hero__reviews" href="{{ reviews_url }}"
+    style="--reviews-bg: {{ section.settings.reviews_background }}; --reviews-ink: {{ section.settings.reviews_text }};">
+    {{ section.settings.reviews_label | escape }}
+  </a>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Spring Break hero",
+  "enabled_on": { "templates": ["index"] },
+  "limit": 1,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Title and artwork alternative text", "default": "Spring Break" },
+    { "type": "image_picker", "id": "background_image", "label": "Background image" },
+    { "type": "image_picker", "id": "title_artwork", "label": "Title artwork" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the collection" },
+    { "type": "url", "id": "collection_link", "label": "Collection link" },
+    { "type": "text", "id": "reviews_label", "label": "Reviews tab label", "default": "Reviews" },
+    { "type": "url", "id": "reviews_link", "label": "Reviews tab link" },
+    { "type": "color", "id": "reviews_background", "label": "Reviews tab background", "default": "#f3f3f3" },
+    { "type": "color", "id": "reviews_text", "label": "Reviews tab text", "default": "#222222" },
+    { "type": "color", "id": "background_color", "label": "Background fallback", "default": "#123d47" },
+    { "type": "color", "id": "text_color", "label": "Title text", "default": "#ffffff" },
+    { "type": "color", "id": "button_color", "label": "Button background", "default": "#b3fff9" },
+    { "type": "color", "id": "button_text_color", "label": "Button text", "default": "#101e1d" }
+  ],
+  "presets": [{ "name": "Spring Break hero" }]
+}
+{% endschema %}

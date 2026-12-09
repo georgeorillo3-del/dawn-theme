@@ -1,0 +1,166 @@
+{% doc %}
+  Renders one product miniature. Use a unique section_id and card_index combination for every instance.
+
+  @param {product} product - Product to show
+  @param {string} section_id - ID of the containing section
+  @param {number} card_index - Unique index within that section
+{% enddoc %}
+
+{%- liquid
+  assign card_id = 'Miniature-' | append: section_id | append: '-' | append: card_index
+  assign selected = product.selected_or_first_available_variant
+  assign selected_image = selected.featured_image | default: product.featured_image
+  assign selected_url = product.url | append: '?variant=' | append: selected.id
+  assign selected_alt = selected_image.alt | default: product.title
+  assign fabric = product.metafields.custom.fabric.value
+  for option in product.options_with_values
+    assign option_name = option.name | downcase | strip
+    if option_name == 'color'
+      assign color_option = option
+      assign color_index = option.position | minus: 1
+      assign color_property = 'option' | append: option.position
+      break
+    endif
+  endfor
+  if color_option
+    assign selected_color = selected.options[color_index] | append: ''
+    assign selected_alt = selected_image.alt
+    if selected_alt == blank
+      assign selected_alt = product.title | append: ' in ' | append: selected_color
+    endif
+    assign first_colors = color_option.values | slice: 0, 4 | map: 'name'
+    unless first_colors contains selected_color
+      assign keep_selected_visible = true
+    endunless
+  endif
+-%}
+
+<product-miniature
+  class="spring miniature"
+  data-add-label="Add {{ product.title | escape }} to bag"
+  data-unavailable-label="{{ product.title | escape }} is sold out"
+>
+  <div class="miniature__media">
+    <a href="{{ selected_url }}" class="miniature__photo-link" data-variant-link aria-label="View {{ product.title | escape }}">
+      {%- if selected_image -%}
+        {{
+          selected_image
+          | image_url: width: 640
+          | image_tag: widths: '214, 320, 428, 640', sizes: '(min-width: 1024px) 214px, (min-width: 750px) 23vw, 47vw',
+            class: 'miniature__image', alt: selected_alt, loading: 'lazy'
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'miniature__image miniature__placeholder' }}
+      {%- endif -%}
+    </a>
+    {%- if product.tags contains 'Final Sale' or product.tags contains 'Clearance' -%}
+      <div class="miniature__badges">
+        {%- if product.tags contains 'Final Sale' -%}
+          <span>Final Sale</span>
+        {%- endif -%}
+        {%- if product.tags contains 'Clearance' -%}
+          <span>Clearance</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    <div class="miniature__actions">
+      {%- if color_option.values.size > 0 -%}
+        <div class="miniature__swatches">
+          <fieldset data-swatches hidden>
+            <legend class="visually-hidden">Color for {{ product.title | escape }}</legend>
+            {%- for value in color_option.values -%}
+              {%- liquid
+                assign color_name = value.name | default: value | append: ''
+                if keep_selected_visible
+                  if forloop.index > 3 and color_name != selected_color
+                    continue
+                  endif
+                elsif forloop.index > 4
+                  break
+                endif
+                assign color_variant = value.variant
+                unless color_variant.available
+                  assign matches = product.variants | where: color_property, color_name
+                  assign available_match = matches | where: 'available' | first
+                  assign color_variant = available_match | default: color_variant | default: matches.first
+                endunless
+                if color_name == selected_color
+                  assign color_variant = selected
+                endif
+                if color_variant == blank
+                  continue
+                endif
+                assign image = color_variant.featured_image | default: product.featured_image
+                assign alt_fallback = product.title | append: ' in ' | append: color_name
+                assign swatch_id = card_id | append: '-' | append: forloop.index
+              -%}
+              <input
+                class="visually-hidden miniature__radio"
+                id="{{ swatch_id }}"
+                type="radio"
+                name="{{ card_id }}-color"
+                value="{{ color_variant.id }}"
+                data-url="{{ product.url }}?variant={{ color_variant.id }}"
+                data-available="{{ color_variant.available }}"
+                data-price="{{ color_variant.price | money | escape }}"
+                {% if color_variant.compare_at_price > color_variant.price %}
+                  data-compare="{{ color_variant.compare_at_price | money | escape }}"
+                {% endif %}
+                {% if image %}
+                  data-image="{{ image | image_url: width: 640 }}"
+                  data-srcset="{{ image | image_url: width: 214 }} 214w, {{ image | image_url: width: 320 }} 320w, {{ image | image_url: width: 428 }} 428w, {{ image | image_url: width: 640 }} 640w"
+                  data-alt="{{ image.alt | default: alt_fallback | escape }}"
+                {% endif %}
+                {% if color_name == selected_color %}checked{% endif %}
+              >
+              <label for="{{ swatch_id }}" data-color="{{ color_name | handleize }}" title="{{ color_name | escape }}">
+                {%- if value.swatch.image or value.swatch.color -%}
+                  <span aria-hidden="true">{% render 'swatch', swatch: value.swatch %}</span>
+                {%- else -%}
+                  <span class="miniature__swatch-fill" aria-hidden="true"></span>
+                {%- endif -%}
+                <span class="visually-hidden">
+                  {{ color_name | escape }}{% unless color_variant.available %} (sold out){% endunless %}
+                </span>
+              </label>
+            {%- endfor -%}
+          </fieldset>
+          {%- if color_option.values.size > 4 -%}
+            {%- assign more_count = color_option.values.size | minus: 4 -%}
+            <a href="{{ selected_url }}" data-variant-link class="miniature__more"
+              aria-label="View {{ more_count }} more colors for {{ product.title | escape }}">+</a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      <form method="post" action="{{ routes.cart_add_url }}" data-miniature-form>
+        <input type="hidden" name="id" value="{{ selected.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button
+          class="miniature__bag"
+          type="submit"
+          aria-label="{% if selected.available %}Add {{ product.title | escape }} to bag{% else %}{{ product.title | escape }} is sold out{% endif %}"
+          {% unless selected.available %}disabled{% endunless %}
+        >
+          <span class="miniature__bag-icon" aria-hidden="true">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>
+          <span class="miniature__spinner" aria-hidden="true" hidden></span>
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="miniature__details">
+    <h3><a href="{{ selected_url }}" data-variant-link>{{ product.title | escape }}</a></h3>
+    {%- if fabric != blank -%}
+      <p class="miniature__fabric">{{ fabric | escape }}</p>
+    {%- endif -%}
+    <p class="miniature__prices">
+      <span class="miniature__compare" data-compare-price {% unless selected.compare_at_price > selected.price %}hidden{% endunless %}>
+        <span class="visually-hidden">Regular price</span>
+        <s>{% if selected.compare_at_price > selected.price %}{{ selected.compare_at_price | money }}{% endif %}</s>
+      </span>
+      <span class="visually-hidden">Current price</span>
+      <span data-current-price>{{ selected.price | money }}</span>
+    </p>
+    <p class="miniature__availability" data-sold-out {% if selected.available %}hidden{% endif %}>Sold out</p>
+    <p class="miniature__status" data-cart-status role="status"></p>
+  </div>
+</product-miniature>

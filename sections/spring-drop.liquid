@@ -1,0 +1,127 @@
+{%- liquid
+  assign panel_id = 'SpringDrop-' | append: section.id
+  assign form_id = 'SpringNotify-' | append: section.id
+-%}
+<section
+  class="spring spring-drop"
+  aria-labelledby="{{ panel_id }}"
+  style="--drop-bg: {{ section.settings.countdown_background }}; --drop-ink: {{ section.settings.countdown_text }}; --peek-bg: {{ section.settings.peek_background }}; --peek-ink: {{ section.settings.peek_text }}; --peek-heading-ink: {{ section.settings.peek_heading_color }}; --notify-button: {{ section.settings.button_color }}; --notify-ink: {{ section.settings.button_text_color }};"
+>
+  <div class="spring-drop__countdown">
+    {%- if section.settings.pattern != blank -%}
+      {{
+        section.settings.pattern
+        | image_url: width: 1440
+        | image_tag: widths: '400, 720, 1000, 1440', sizes: '(min-width: 750px) 50vw, 100vw',
+          class: 'spring-cover', alt: '', loading: 'lazy'
+      }}
+    {%- else -%}
+      <img class="spring-cover" src="{{ 'spring-drop-pattern.webp' | asset_url }}" alt="" width="880" height="660" loading="lazy">
+    {%- endif -%}
+    <div class="spring-drop__countdown-content">
+      {%- if section.settings.countdown_artwork != blank -%}
+        {{ section.settings.countdown_artwork | image_url: width: 300 | image_tag: class: 'spring-drop__lock', alt: '', loading: 'lazy' }}
+      {%- else -%}
+        <img class="spring-drop__lock" src="{{ 'spring-drop-lock.webp' | asset_url }}" alt=""
+          width="129" height="104" loading="lazy">
+      {%- endif -%}
+      <h2 id="{{ panel_id }}">{{ section.settings.heading | escape }}</h2>
+      <spring-countdown data-date="{{ section.settings.target_date | strip | escape }}"
+        data-time="{{ section.settings.target_time | strip | escape }}"
+        data-offset="{{ section.settings.timezone_offset | strip | escape }}">
+        <div class="spring-timer" role="timer" aria-live="off" data-countdown-units hidden>
+          {%- assign units = 'Days,Hours,Seconds' | split: ',' -%}
+          {%- for unit in units -%}
+            <div class="spring-timer__unit">
+              <span class="visually-hidden" data-countdown-number>00</span>
+              <span class="spring-timer__digits" data-countdown-digits aria-hidden="true"></span>
+              <span class="spring-timer__label">{{ unit }}</span>
+            </div>
+          {%- endfor -%}
+        </div>
+        <p class="spring-drop__expired" role="status" data-expired hidden>{{ section.settings.expired_message | escape }}</p>
+        {%- if request.design_mode -%}
+          <p class="spring-drop__expired" data-invalid hidden>Enter a valid date, time and UTC offset in the theme editor.</p>
+        {%- endif -%}
+      </spring-countdown>
+    </div>
+  </div>
+  <div class="spring-drop__peek">
+    <div class="spring-drop__photo">
+      {%- if section.settings.peek_image != blank -%}
+        {{
+          section.settings.peek_image
+          | image_url: width: 1440
+          | image_tag: widths: '400, 720, 1000, 1440', sizes: '(min-width: 750px) 47vw, 90vw',
+            class: 'spring-cover', loading: 'lazy'
+        }}
+      {%- else -%}
+        <img
+          class="spring-cover"
+          src="{{ 'spring-sneak.webp' | asset_url }}"
+          srcset="{{ 'spring-sneak-mobile.webp' | asset_url }} 720w, {{ 'spring-sneak.webp' | asset_url }} 1672w"
+          sizes="(min-width: 750px) 47vw, 90vw"
+          alt="Red taillights on a vintage cream coupe" width="1672" height="941" loading="lazy"
+        >
+      {%- endif -%}
+      <h2>{{ section.settings.peek_heading | escape }}</h2>
+    </div>
+    <div class="spring-drop__peek-content">
+      {%- form 'customer', id: form_id, class: 'spring-notify' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <label for="{{ form_id }}-email">{{ section.settings.email_label | escape }}</label>
+        <div class="spring-notify__controls">
+          <input
+            id="{{ form_id }}-email"
+            type="email"
+            name="contact[email]"
+            value="{{ form.email | escape }}"
+            placeholder="{{ section.settings.email_placeholder | escape }}"
+            autocomplete="email"
+            autocapitalize="off"
+            autocorrect="off"
+            required
+            {% if form.errors %}
+              aria-invalid="true" aria-describedby="{{ form_id }}-error" autofocus
+            {% endif %}
+          >
+          <button class="spring-button" type="submit">{{ section.settings.button_label | escape }}</button>
+        </div>
+        {%- if form.errors -%}
+          <div id="{{ form_id }}-error" class="spring-notify__feedback" role="alert">{{ form.errors | default_errors }}</div>
+        {%- elsif form.posted_successfully? -%}
+          <p class="spring-notify__feedback" role="status" tabindex="-1" autofocus>{{ section.settings.success_message | escape }}</p>
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Spring drop teaser",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Countdown heading", "default": "New drop coming soon" },
+    { "type": "image_picker", "id": "countdown_artwork", "label": "Countdown illustration" },
+    { "type": "image_picker", "id": "pattern", "label": "Countdown background image" },
+    { "type": "color", "id": "countdown_background", "label": "Countdown background", "default": "#421802" },
+    { "type": "color", "id": "countdown_text", "label": "Countdown text", "default": "#fff9ef" },
+    { "type": "text", "id": "target_date", "label": "Target date (YYYY-MM-DD)", "default": "2027-03-21" },
+    { "type": "text", "id": "target_time", "label": "Target time (24-hour HH:MM)", "default": "10:00" },
+    { "type": "text", "id": "timezone_offset", "label": "UTC offset at target time (±HH:MM)", "default": "-05:00" },
+    { "type": "text", "id": "expired_message", "label": "Countdown expired message", "default": "The new drop is here." },
+    { "type": "text", "id": "peek_heading", "label": "Sneak peek heading", "default": "Sneak peek..." },
+    { "type": "image_picker", "id": "peek_image", "label": "Sneak peek image" },
+    { "type": "color", "id": "peek_background", "label": "Sneak peek background fallback", "default": "#fffbf8" },
+    { "type": "color", "id": "peek_text", "label": "Signup text", "default": "#421802" },
+    { "type": "color", "id": "peek_heading_color", "label": "Photo caption", "default": "#ffffff" },
+    { "type": "text", "id": "email_label", "label": "Email field label", "default": "Get notified" },
+    { "type": "text", "id": "email_placeholder", "label": "Email field placeholder", "default": "Your email address" },
+    { "type": "text", "id": "button_label", "label": "Submit button", "default": "Notify me" },
+    { "type": "text", "id": "success_message", "label": "Success message", "default": "Thanks for signing up. We’ll be in touch." },
+    { "type": "color", "id": "button_color", "label": "Submit button background", "default": "#fffbf8" },
+    { "type": "color", "id": "button_text_color", "label": "Submit button text", "default": "#421802" }
+  ],
+  "presets": [{ "name": "Spring drop teaser" }]
+}
+{% endschema %}
