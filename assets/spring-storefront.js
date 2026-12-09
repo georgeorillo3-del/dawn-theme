@@ -53,6 +53,23 @@
 
   const headerSection = 'cart-icon-bubble';
   let cartQueue = Promise.resolve();
+  const pendingCarts = new WeakMap();
+
+  // The cards can be ready before Dawn's deferred cart script has upgraded its element.
+  function cartSections(cart) {
+    if (cart?.getSectionsToRender) return cart.getSectionsToRender().map(({ id }) => id);
+    if (cart?.localName === 'cart-drawer') return ['cart-drawer', headerSection];
+    if (cart?.localName === 'cart-notification') {
+      return ['cart-notification-product', 'cart-notification-button', headerSection];
+    }
+    return [headerSection];
+  }
+
+  function showCart(cart, state, button) {
+    cart.setActiveElement(button);
+    cart.renderContents(state);
+    cart.classList.remove('is-empty');
+  }
 
   function renderHeader(html) {
     const target = document.getElementById(headerSection);
@@ -100,11 +117,21 @@
       // The item has already been added. Use the sections that were returned.
     }
 
+    if (cart) pendingCarts.delete(cart);
     if (cart && sections.every((id) => state.sections?.[id])) {
+      if (!customElements.get(cart.localName)) {
+        renderHeader(state.sections[headerSection]);
+        pendingCarts.set(cart, state);
+        customElements.whenDefined(cart.localName).then(() => {
+          // Only the newest response may open the cart after several quick adds.
+          if (!cart.isConnected || pendingCarts.get(cart) !== state) return;
+          pendingCarts.delete(cart);
+          showCart(cart, state, button);
+        });
+        return true;
+      }
       try {
-        cart.setActiveElement(button);
-        cart.renderContents(state);
-        cart.classList.remove('is-empty');
+        showCart(cart, state, button);
         return true;
       } catch {
         // Recover the header even if the cart extension returned unexpected markup.
@@ -214,7 +241,7 @@
     async submit(data) {
       const root = window.Shopify?.routes?.root || '/';
       const cart = document.querySelector('cart-notification, cart-drawer');
-      const sections = cart?.getSectionsToRender?.().map(({ id }) => id) || [headerSection];
+      const sections = cartSections(cart);
       const page = window.location.pathname;
       data.set('sections', sections.join(','));
       data.set('sections_url', page);
