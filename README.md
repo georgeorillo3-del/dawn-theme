@@ -26,7 +26,7 @@ shopify theme push --store your-store.myshopify.com --unpublished --theme "Sprin
 | Spring drop teaser | Countdown heading, background and artwork, date `YYYY-MM-DD`, 24-hour time `HH:MM`, UTC offset `±HH:MM` at the target date, expiry message, sneak-peek photo and caption, newsletter text, and panel and button colors |
 | Spring best sellers | Heading text and photo, collection, product limit, section background, and product text colors |
 
-The countdown uses the configured offset throughout, including when a visitor is in a different timezone. Adjust the offset for daylight saving time at the target date. Newsletter submissions use Shopify’s native customer form and tag contacts `newsletter`. Shopify controls whether an address is immediately subscribed or needs to confirm through double opt-in.
+The countdown shows days, hours, and seconds and uses the full configured time for expiry. It uses the configured offset throughout, including when a visitor is in a different timezone. Adjust the offset for daylight saving time at the target date. Newsletter submissions use Shopify’s native customer form and tag contacts `newsletter`. Shopify controls whether an address is immediately subscribed or needs to confirm through double opt-in.
 
 Render the card with a product, section ID and unique card index. It uses the product’s `Color` option and prefers Shopify’s native swatch when configured. With additional options such as Size, each color uses the corresponding selected-option variant when available, then an available variant in that color. The `+` link opens the full product page. The card works with Dawn’s drawer, notification and page cart settings. This theme defaults to Drawer under **Theme settings → Cart**.
 
@@ -57,7 +57,7 @@ node catalog/seed.mjs your-store.myshopify.com --verify
 
 ## Reference and assets
 
-The supplied desktop screenshots guided the layout, typography, palette and component geometry. The theme uses original generated editorial photos and original illustrations for the pattern, countdown and catalog. The title uses live text until the original artwork is available. The reference screenshots are excluded from the repository. The bundled typefaces are distributed under their respective [SIL Open Font Licenses](licenses), and Dawn’s [license](LICENSE.md) applies to upstream theme code.
+The supplied desktop screenshots guided the layout, typography, palette and component geometry. The theme uses original generated editorial photos and original illustrations for the pattern, countdown and catalog. The title uses live text until the original artwork is available. Image generation prompts specified a retro poolside fashion portrait in teal and peach for the hero, a tightly cropped vintage coupe with red taillights for the teaser, and a close-up of coral fabric and teal pool water for the heading. The reference screenshots are excluded from the repository. The bundled typefaces are distributed under their respective [SIL Open Font Licenses](licenses), and Dawn’s [license](LICENSE.md) applies to upstream theme code.
 
 The mobile layout is an adaptation of the desktop references. With layer exports and mobile and hidden-state references, the next pass would replace the stand-in imagery and title artwork, refine type and spacing, and compare the final 375 px and sale or unavailable states with the design. Set the Reviews tab to the merchant’s actual review destination in the theme editor.
 
@@ -68,6 +68,5 @@ The mobile layout is an adaptation of the desktop references. With layer exports
 - Verified keyboard focus on Reviews and keyboard selection on swatches. Checked the accessible overflow link, fabric subtitle, compare-at pricing, sale tags, unavailable variant, and swatch changes to the image, alt text, price and variant URL. The overflow destination rendered the Dawn product page through the CLI preview.
 - Checked the selected variant in the live AJAX cart, the header count, the drawer, duplicate-click prevention, and an unavailable-variant response from Shopify. The preview stayed on the homepage during add-to-cart.
 - Verified all 25 variant-to-image relationships in the Shopify Admin API and confirmed that the six products are active, in the Best sellers collection, and published to the Online Store.
-- Verified that the newsletter rejected an invalid address before submission. The Shopify signup confirmation, server-side error presentation, and stored consent could not be confirmed in the automated browser session.
-
-The carousel-free homepage displays two or more digits each for days, hours, and seconds, as shown in the reference. The timer uses the full target time for expiry. The time display has no live announcements while it ticks.
+- Verified that the live countdown advanced without live announcements. A future date in the browser clock triggered the expiry message and hid the timer in the Shopify CLI preview.
+- Verified that the newsletter rejected an invalid address before submission. Shopify's protected form did not complete the test signup, and an Admin API lookup found no record for the test address. Signup confirmation, server-side form feedback, and stored consent remain unverified.
